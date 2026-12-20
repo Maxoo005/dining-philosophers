@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: dining-philosophers
+  main:
+    banner-mode: off
+logging:
+  level:
+    root: WARN
+    pl.dining: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{20} - %msg%n"
