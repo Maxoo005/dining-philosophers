@@ -3,9 +3,27 @@ spring:
     name: dining-philosophers
   main:
     banner-mode: off
+
 logging:
   level:
     root: WARN
     pl.dining: INFO
   pattern:
     console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{20} - %msg%n"
+
+dining:
+  mode: gui
+  output-dir: results
+  benchmark:
+    strategies: [NAIVE, RESOURCE_HIERARCHY, ASYMMETRIC, WAITER, DOORMAN,
+                 TANENBAUM_MONITOR, CHANDY_MISRA, TRY_LOCK_BACKOFF, FAIR_QUEUE, GLOBAL_LOCK]
+    scenarios: [low-contention, balanced, high-contention, pickup-race]
+    philosophers: [5, 10, 20]
+    thread-modes: [PLATFORM]
+    repetitions: 5
+    warmup-runs: 2
+    run-duration: 2s
+    stall-timeout: 1s
+    fair-locks: false
+    seed: 42
+    formats: [xlsx, csv]
