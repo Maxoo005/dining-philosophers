@@ -61,7 +61,15 @@ public enum StrategyType {
             "synchronized + wait/notifyAll per fork",
             "circular wait (acyclic priority graph)",
             Guarantee.YES, Guarantee.YES,
-            ChandyMisraStrategy::new);
+            ChandyMisraStrategy::new),
+
+    TRY_LOCK_BACKOFF("tryLock + random back-off",
+            "Grab the left fork, try the right one; on failure release and retry after a random "
+                    + "exponential back-off. No deadlock, but livelock is possible in theory.",
+            "ReentrantLock.tryLock",
+            "hold and wait + no preemption",
+            Guarantee.PROBABILISTIC, Guarantee.NO,
+            TryLockBackoffStrategy::new);
 
     private final String displayName;
     private final String description;
