@@ -2,7 +2,7 @@
 
 ![Java](https://img.shields.io/badge/Java-25-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-6DB33F)
-![License](https://img.shields.io/badge/license-MIT-blue)
+![License](https://img.shields.io/badge/license-All%20rights%20reserved-red)
 
 Ten solutions of Dijkstra's **dining philosophers problem** implemented with
 `java.util.concurrent`, an interactive Swing visualisation, an automated benchmark
@@ -89,4 +89,4 @@ no framework dependency; Spring only wires the application together.
 
 ## License
 
-MIT
+All rights reserved. You may read and run the code to check it; publishing or reusing it requires permission. See [LICENSE](LICENSE).
