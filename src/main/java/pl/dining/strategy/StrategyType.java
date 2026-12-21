@@ -53,7 +53,15 @@ public enum StrategyType {
             "ReentrantLock + Condition[]",
             "hold and wait",
             Guarantee.YES, Guarantee.NO,
-            TanenbaumMonitorStrategy::new);
+            TanenbaumMonitorStrategy::new),
+
+    CHANDY_MISRA("Chandy-Misra (clean/dirty forks)",
+            "Forks are owned and clean or dirty. Dirty forks must be handed over on request, clean "
+                    + "ones are kept. After eating both forks get dirty - priority passes to neighbours.",
+            "synchronized + wait/notifyAll per fork",
+            "circular wait (acyclic priority graph)",
+            Guarantee.YES, Guarantee.YES,
+            ChandyMisraStrategy::new);
 
     private final String displayName;
     private final String description;
