@@ -37,7 +37,15 @@ public enum StrategyType {
             "ReentrantLock + Condition",
             "hold and wait",
             Guarantee.YES, Guarantee.NO,
-            WaiterStrategy::new);
+            WaiterStrategy::new),
+
+    DOORMAN("Doorman (semaphore N-1)",
+            "A counting semaphore admits at most N-1 philosophers to the table, so at least one of "
+                    + "them can always get both forks (pigeonhole principle).",
+            "Semaphore + ReentrantLock per fork",
+            "circular wait (cannot include all N)",
+            Guarantee.YES, Guarantee.CONDITIONAL,
+            DoormanStrategy::new);
 
     private final String displayName;
     private final String description;
