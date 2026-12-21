@@ -13,11 +13,17 @@ import javax.swing.SwingUtilities;
 @ConditionalOnProperty(prefix = "dining", name = "mode", havingValue = "gui", matchIfMissing = true)
 public class GuiLauncher implements ApplicationRunner {
 
+    private final BenchmarkService benchmarkService;
+
+    public GuiLauncher(BenchmarkService benchmarkService) {
+        this.benchmarkService = benchmarkService;
+    }
+
     @Override
     public void run(ApplicationArguments args) {
         SwingUtilities.invokeLater(() -> {
             FlatDarkLaf.setup();
-            MainFrame frame = new MainFrame();
+            MainFrame frame = new MainFrame(benchmarkService);
             frame.setVisible(true);
         });
     }
