@@ -69,7 +69,23 @@ public enum StrategyType {
             "ReentrantLock.tryLock",
             "hold and wait + no preemption",
             Guarantee.PROBABILISTIC, Guarantee.NO,
-            TryLockBackoffStrategy::new);
+            TryLockBackoffStrategy::new),
+
+    FAIR_QUEUE("Fair FIFO waiter",
+            "Waiter with a FIFO queue: you may eat only if your forks are free and no neighbour "
+                    + "queued before you. Bounded waiting - starvation-free.",
+            "ReentrantLock + Condition + Deque",
+            "hold and wait",
+            Guarantee.YES, Guarantee.YES,
+            FairQueueStrategy::new),
+
+    GLOBAL_LOCK("Global lock (one at a time)",
+            "A single fair lock for the whole table. Trivially correct and fair, but only one "
+                    + "philosopher eats at a time. Positive baseline.",
+            "fair ReentrantLock",
+            "circular wait (single resource)",
+            Guarantee.YES, Guarantee.YES,
+            GlobalLockStrategy::new);
 
     private final String displayName;
     private final String description;
