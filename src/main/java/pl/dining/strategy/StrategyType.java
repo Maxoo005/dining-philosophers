@@ -1,0 +1,82 @@
+package pl.dining.strategy;
+
+import pl.dining.core.DiningStrategy;
+import pl.dining.core.StrategyContext;
+
+import java.util.function.Function;
+
+public enum StrategyType {
+
+    NAIVE("Naive (left, then right)",
+            "Everybody takes the left fork, then the right one. Deadlocks when all take the left fork "
+                    + "at once. Negative baseline.",
+            "ReentrantLock per fork",
+            "none",
+            Guarantee.NO, Guarantee.NO,
+            NaiveStrategy::new),
+
+    RESOURCE_HIERARCHY("Resource hierarchy (Dijkstra)",
+            "Forks are numbered; always take the lower-numbered fork first. A global lock order "
+                    + "makes a cycle of waits impossible.",
+            "ReentrantLock per fork",
+            "circular wait",
+            Guarantee.YES, Guarantee.CONDITIONAL,
+            ResourceHierarchyStrategy::new);
+
+    private final String displayName;
+    private final String description;
+    private final String mechanism;
+    private final String brokenCondition;
+    private final Guarantee deadlockFree;
+    private final Guarantee starvationFree;
+    private final Function<StrategyContext, DiningStrategy> factory;
+
+    StrategyType(String displayName, String description, String mechanism, String brokenCondition,
+                 Guarantee deadlockFree, Guarantee starvationFree,
+                 Function<StrategyContext, DiningStrategy> factory) {
+        this.displayName = displayName;
+        this.description = description;
+        this.mechanism = mechanism;
+        this.brokenCondition = brokenCondition;
+        this.deadlockFree = deadlockFree;
+        this.starvationFree = starvationFree;
+        this.factory = factory;
+    }
+
+    public DiningStrategy create(StrategyContext context) {
+        return factory.apply(context);
+    }
+
+    public String displayName() {
+        return displayName;
+    }
+
+    public String description() {
+        return description;
+    }
+
+    public String mechanism() {
+        return mechanism;
+    }
+
+    public String brokenCondition() {
+        return brokenCondition;
+    }
+
+    public Guarantee deadlockFree() {
+        return deadlockFree;
+    }
+
+    public Guarantee starvationFree() {
+        return starvationFree;
+    }
+
+    public int number() {
+        return ordinal() + 1;
+    }
+
+    @Override
+    public String toString() {
+        return number() + ". " + displayName;
+    }
+}
