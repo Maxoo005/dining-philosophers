@@ -29,7 +29,15 @@ public enum StrategyType {
             "ReentrantLock per fork",
             "circular wait",
             Guarantee.YES, Guarantee.CONDITIONAL,
-            AsymmetricStrategy::new);
+            AsymmetricStrategy::new),
+
+    WAITER("Waiter / arbitrator",
+            "A central waiter grants both forks at once or none (lock + condition, signalAll). "
+                    + "Nobody holds one fork while waiting.",
+            "ReentrantLock + Condition",
+            "hold and wait",
+            Guarantee.YES, Guarantee.NO,
+            WaiterStrategy::new);
 
     private final String displayName;
     private final String description;
