@@ -45,7 +45,15 @@ public enum StrategyType {
             "Semaphore + ReentrantLock per fork",
             "circular wait (cannot include all N)",
             Guarantee.YES, Guarantee.CONDITIONAL,
-            DoormanStrategy::new);
+            DoormanStrategy::new),
+
+    TANENBAUM_MONITOR("Monitor with states (Tanenbaum)",
+            "A monitor tracks THINKING/HUNGRY/EATING; a hungry philosopher eats when no neighbour "
+                    + "eats. One condition per philosopher - precise wake-ups.",
+            "ReentrantLock + Condition[]",
+            "hold and wait",
+            Guarantee.YES, Guarantee.NO,
+            TanenbaumMonitorStrategy::new);
 
     private final String displayName;
     private final String description;
