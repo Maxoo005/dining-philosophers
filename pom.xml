@@ -20,6 +20,7 @@
         <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <poi.version>5.5.1</poi.version>
+        <flatlaf.version>3.7</flatlaf.version>
         <jacoco.version>0.8.14</jacoco.version>
     </properties>
     <dependencies>
@@ -33,6 +34,11 @@
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>${poi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>${flatlaf.version}</version>
         </dependency>
         <!-- Generuje metadane dla application.yml (podpowiedzi w IntelliJ) -->
         <dependency>
