@@ -21,7 +21,15 @@ public enum StrategyType {
             "ReentrantLock per fork",
             "circular wait",
             Guarantee.YES, Guarantee.CONDITIONAL,
-            ResourceHierarchyStrategy::new);
+            ResourceHierarchyStrategy::new),
+
+    ASYMMETRIC("Asymmetric (odd/even)",
+            "Even philosophers start with the left fork, odd ones with the right fork. Alternating "
+                    + "directions break the cycle and spread contention evenly.",
+            "ReentrantLock per fork",
+            "circular wait",
+            Guarantee.YES, Guarantee.CONDITIONAL,
+            AsymmetricStrategy::new);
 
     private final String displayName;
     private final String description;
