@@ -21,7 +21,39 @@ public enum StrategyType {
             "ReentrantLock per fork",
             "circular wait",
             Guarantee.YES, Guarantee.CONDITIONAL,
-            ResourceHierarchyStrategy::new);
+            ResourceHierarchyStrategy::new),
+
+    ASYMMETRIC("Asymmetric (odd/even)",
+            "Even philosophers start with the left fork, odd ones with the right fork. Alternating "
+                    + "directions break the cycle and spread contention evenly.",
+            "ReentrantLock per fork",
+            "circular wait",
+            Guarantee.YES, Guarantee.CONDITIONAL,
+            AsymmetricStrategy::new),
+
+    WAITER("Waiter / arbitrator",
+            "A central waiter grants both forks at once or none (lock + condition, signalAll). "
+                    + "Nobody holds one fork while waiting.",
+            "ReentrantLock + Condition",
+            "hold and wait",
+            Guarantee.YES, Guarantee.NO,
+            WaiterStrategy::new),
+
+    DOORMAN("Doorman (semaphore N-1)",
+            "A counting semaphore admits at most N-1 philosophers to the table, so at least one of "
+                    + "them can always get both forks (pigeonhole principle).",
+            "Semaphore + ReentrantLock per fork",
+            "circular wait (cannot include all N)",
+            Guarantee.YES, Guarantee.CONDITIONAL,
+            DoormanStrategy::new),
+
+    TANENBAUM_MONITOR("Monitor with states (Tanenbaum)",
+            "A monitor tracks THINKING/HUNGRY/EATING; a hungry philosopher eats when no neighbour "
+                    + "eats. One condition per philosopher - precise wake-ups.",
+            "ReentrantLock + Condition[]",
+            "hold and wait",
+            Guarantee.YES, Guarantee.NO,
+            TanenbaumMonitorStrategy::new);
 
     private final String displayName;
     private final String description;
