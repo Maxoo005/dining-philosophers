@@ -53,7 +53,39 @@ public enum StrategyType {
             "ReentrantLock + Condition[]",
             "hold and wait",
             Guarantee.YES, Guarantee.NO,
-            TanenbaumMonitorStrategy::new);
+            TanenbaumMonitorStrategy::new),
+
+    CHANDY_MISRA("Chandy-Misra (clean/dirty forks)",
+            "Forks are owned and clean or dirty. Dirty forks must be handed over on request, clean "
+                    + "ones are kept. After eating both forks get dirty - priority passes to neighbours.",
+            "synchronized + wait/notifyAll per fork",
+            "circular wait (acyclic priority graph)",
+            Guarantee.YES, Guarantee.YES,
+            ChandyMisraStrategy::new),
+
+    TRY_LOCK_BACKOFF("tryLock + random back-off",
+            "Grab the left fork, try the right one; on failure release and retry after a random "
+                    + "exponential back-off. No deadlock, but livelock is possible in theory.",
+            "ReentrantLock.tryLock",
+            "hold and wait + no preemption",
+            Guarantee.PROBABILISTIC, Guarantee.NO,
+            TryLockBackoffStrategy::new),
+
+    FAIR_QUEUE("Fair FIFO waiter",
+            "Waiter with a FIFO queue: you may eat only if your forks are free and no neighbour "
+                    + "queued before you. Bounded waiting - starvation-free.",
+            "ReentrantLock + Condition + Deque",
+            "hold and wait",
+            Guarantee.YES, Guarantee.YES,
+            FairQueueStrategy::new),
+
+    GLOBAL_LOCK("Global lock (one at a time)",
+            "A single fair lock for the whole table. Trivially correct and fair, but only one "
+                    + "philosopher eats at a time. Positive baseline.",
+            "fair ReentrantLock",
+            "circular wait (single resource)",
+            Guarantee.YES, Guarantee.YES,
+            GlobalLockStrategy::new);
 
     private final String displayName;
     private final String description;
