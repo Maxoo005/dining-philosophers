@@ -2,7 +2,7 @@
 
 ![Java](https://img.shields.io/badge/Java-25-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-6DB33F)
-![License](https://img.shields.io/badge/license-MIT-blue)
+![License](https://img.shields.io/badge/license-All%20rights%20reserved-red)
 
 Ten solutions of Dijkstra's **dining philosophers problem** implemented with
 `java.util.concurrent`, an interactive Swing visualisation, an automated benchmark
@@ -87,6 +87,36 @@ no framework dependency; Spring only wires the application together.
 | Failed attempts | wasted acquisition rounds (try-lock) |
 | Stall status / time to stall | deadlock or livelock detection |
 
+## Results
+
+Benchmark on AMD Ryzen AI 7 350, 8 cores / 16 threads, Windows 11, JDK 25: 10 strategies x 4 workloads x
+n = 5, 10, 20, 5 repetitions x 2 s, platform threads, unfair locks.
+Full report: [docs/results/benchmark.xlsx](docs/results/benchmark.xlsx)
+
+| Strategy | Throughput, high contention, n=10 [meals/s] | Jain index | Max wait [ms] |
+|----------|--------------------------------------------:|-----------:|--------------:|
+| Asymmetric (odd/even) | 1160 | 1.000 | 15.9 |
+| Chandy-Misra (clean/dirty forks) | 1114 | 1.000 | 13.5 |
+| Monitor with states (Tanenbaum) | 1062 | 0.999 | 42.9 |
+| Waiter / arbitrator | 1031 | 0.999 | 55.5 |
+| Resource hierarchy (Dijkstra) | 916 | 0.976 | 26.0 |
+| Fair FIFO waiter | 916 | 1.000 | 22.8 |
+| tryLock + random back-off | 892 | 0.890 | 1181.8 |
+| Doorman (semaphore N-1) | 508 | 1.000 | 38.3 |
+| Naive (left, then right) | 472 | 1.000 | 38.9 |
+| Global lock (one at a time) | 259 | 1.000 | 40.3 |
+
+Key findings:
+
+- **Asymmetric scales best** under high contention: 1160 meals/s at n=10 and 2290 at n=20, followed by
+  Chandy-Misra and the Tanenbaum monitor. The global lock stays at about 260 meals/s for every table size.
+- **tryLock with back-off is the least fair:** Jain index 0.84-0.92 under high contention and pickup-race,
+  and a philosopher can wait over 1 s for a meal.
+- **Convoy effect of the doorman:** it reaches only about half the throughput of the waiter at n=10
+  (508 vs 1031 meals/s), with 1.95 philosophers eating at once on average.
+- **Deadlock:** the naive strategy stalled in 60% of the pickup-race runs at n=5 and n=10.
+  No safety violations were recorded in any run.
+
 ## License
 
-MIT
+All rights reserved. You may read and run the code to check it; publishing or reusing it requires permission. See [LICENSE](LICENSE).
