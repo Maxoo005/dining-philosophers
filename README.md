@@ -17,6 +17,8 @@ and Excel reports - built to *compare* deadlock-avoidance strategies, not just t
   starvation highlight, Chandy-Misra clean/dirty forks, throughput and fairness charts
 - **Deadlock detection**: progress watchdog + `ThreadMXBean.findDeadlockedThreads()`
 - **Safety referee**: an independent CAS-based monitor proves no two neighbours ever eat together
+- **Starvation deaths**: optional *time to die* - a philosopher waiting too long starves, drops its forks
+  and leaves the table
 - **Benchmark**: full factorial experiment (strategy x workload x table size x thread type),
   warm-up, repetitions, 95% confidence intervals
 - **Reports**: `.xlsx` with native Excel charts (Apache POI) and `.csv` for pandas/R
