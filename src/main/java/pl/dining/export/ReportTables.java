@@ -61,13 +61,14 @@ public final class ReportTables {
         List<String> headers = List.of("Scenario", "Strategy", "Philosophers", "Threads", "Runs",
                 "Throughput mean [meals/s]", "Throughput SD", "Throughput CI95 ±", "Jain index",
                 "Avg wait [ms]", "P95 wait [ms]", "Max wait [ms]", "Avg concurrency", "Utilization",
-                "Failed attempts", "Stall rate", "Safety violations");
+                "Failed attempts", "Stall rate", "Safety violations", "Deaths (mean)");
         List<List<Object>> rows = new ArrayList<>();
         for (SummaryRow s : summary) {
             rows.add(List.of(s.scenario(), s.strategyName(), s.philosophers(), s.threadMode().name(), s.runs(),
                     s.meanThroughput(), s.sdThroughput(), s.ci95Throughput(), s.meanJain(),
                     s.meanAvgWaitMs(), s.meanP95WaitMs(), s.worstMaxWaitMs(), s.meanConcurrency(),
-                    s.meanUtilization(), s.meanFailedAttempts(), s.stallRate(), s.safetyViolations()));
+                    s.meanUtilization(), s.meanFailedAttempts(), s.stallRate(), s.safetyViolations(),
+                    s.meanDeaths()));
         }
         return new ReportTable("Summary", headers, rows);
     }
@@ -139,7 +140,8 @@ public final class ReportTables {
                 "Fair locks", "Seed", "Duration [ms]", "Total meals", "Throughput [meals/s]", "Min meals",
                 "Max meals", "Jain index", "Meals CV", "Avg wait [ms]", "P50 wait [ms]", "P95 wait [ms]",
                 "P99 wait [ms]", "Max wait [ms]", "Avg concurrency", "Max concurrency", "Utilization",
-                "Failed attempts", "Safety violations", "Stall", "Time to stall [ms]");
+                "Failed attempts", "Safety violations", "Stall", "Time to stall [ms]", "Time to die [ms]",
+                "Deaths", "First death [ms]");
         List<List<Object>> rows = new ArrayList<>();
         for (SimulationResult r : results) {
             SimulationConfig c = r.config();
@@ -148,7 +150,8 @@ public final class ReportTables {
                     r.throughputPerSecond(), r.minMeals(), r.maxMeals(), r.jainIndex(), r.mealsCv(),
                     r.avgWaitMs(), r.p50WaitMs(), r.p95WaitMs(), r.p99WaitMs(), r.maxWaitMs(),
                     r.avgConcurrency(), r.maxConcurrency(), r.utilization(), r.failedAttempts(),
-                    r.safetyViolations(), r.stallStatus().label(), r.timeToStallMs()));
+                    r.safetyViolations(), r.stallStatus().label(), r.timeToStallMs(), c.timeToDie().toMillis(),
+                    r.deaths(), r.timeToFirstDeathMs()));
         }
         return new ReportTable("Runs", headers, rows);
     }

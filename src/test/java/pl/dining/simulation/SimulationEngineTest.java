@@ -16,13 +16,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SimulationEngineTest {
+
     private static final SimulationConfig FAST = SimulationConfig.builder()
             .philosophers(5).thinkTimeMillis(1, 3).eatTimeMillis(1, 3).build();
 
     @Test
     @DisplayName("an engine is single-use and gives results only after stop")
     void lifecycle() {
-        SimulationEngine engine = new SimulationEngine(StrategyType.RESOURCE_HIERARCHY, FAST);
+        SimulationEngine engine = new SimulationEngine(StrategyType.WAITER, FAST);
         assertEquals(SimulationEngine.Status.CREATED, engine.status());
         assertThrows(IllegalStateException.class, engine::result);
         engine.start();
@@ -38,7 +39,7 @@ class SimulationEngineTest {
     @DisplayName("metrics are internally consistent")
     void metricsAreConsistent() throws InterruptedException {
         SimulationResult r;
-        try (SimulationEngine engine = new SimulationEngine(StrategyType.RESOURCE_HIERARCHY, FAST)) {
+        try (SimulationEngine engine = new SimulationEngine(StrategyType.ASYMMETRIC, FAST)) {
             r = engine.runFor(Duration.ofMillis(600));
         }
         assertTrue(r.durationMs() >= 550 && r.durationMs() < 2000, "duration " + r.durationMs());
@@ -56,7 +57,7 @@ class SimulationEngineTest {
     @DisplayName("philosophers move through all three states")
     void statesAreObservable() throws InterruptedException {
         boolean[] seen = new boolean[PhilosopherState.values().length];
-        try (SimulationEngine engine = new SimulationEngine(StrategyType.RESOURCE_HIERARCHY, FAST)) {
+        try (SimulationEngine engine = new SimulationEngine(StrategyType.GLOBAL_LOCK, FAST)) {
             engine.start();
             long end = System.nanoTime() + 500_000_000L;
             while (System.nanoTime() < end) {
@@ -66,7 +67,8 @@ class SimulationEngineTest {
                 Thread.sleep(1);
             }
         }
-        for (PhilosopherState s : PhilosopherState.values()) {
+        for (PhilosopherState s : new PhilosopherState[]{PhilosopherState.THINKING, PhilosopherState.HUNGRY,
+                PhilosopherState.EATING}) {
             assertTrue(seen[s.ordinal()], "never observed " + s);
         }
     }

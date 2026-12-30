@@ -10,6 +10,7 @@ public record SimulationConfig(
         Duration eatMax,
         Duration pickupDelay,
         Duration stallTimeout,
+        Duration timeToDie,
         ThreadMode threadMode,
         boolean fairLocks,
         long seed) {
@@ -29,6 +30,7 @@ public record SimulationConfig(
         if (stallTimeout.isZero()) {
             throw new IllegalArgumentException("stallTimeout must be positive");
         }
+        requireNonNegative("timeToDie", timeToDie);
         Objects.requireNonNull(threadMode, "threadMode");
     }
     private static void requireRange(String name, Duration min, Duration max) {
@@ -45,6 +47,10 @@ public record SimulationConfig(
         }
     }
 
+    public boolean mortal() {
+        return !timeToDie.isZero();
+    }
+
     public static SimulationConfig defaults() {
         return builder().build();
     }
@@ -59,6 +65,7 @@ public record SimulationConfig(
                 .eatTime(eatMin, eatMax)
                 .pickupDelay(pickupDelay)
                 .stallTimeout(stallTimeout)
+                .timeToDie(timeToDie)
                 .threadMode(threadMode)
                 .fairLocks(fairLocks)
                 .seed(seed);
@@ -72,6 +79,7 @@ public record SimulationConfig(
         private Duration eatMax = Duration.ofMillis(900);
         private Duration pickupDelay = Duration.ZERO;
         private Duration stallTimeout = Duration.ofSeconds(2);
+        private Duration timeToDie = Duration.ZERO;
         private ThreadMode threadMode = ThreadMode.PLATFORM;
         private boolean fairLocks = false;
         private long seed = 42L;
@@ -108,6 +116,16 @@ public record SimulationConfig(
             this.stallTimeout = value;
             return this;
         }
+        public Builder timeToDie(Duration value) {
+            this.timeToDie = value;
+            return this;
+        }
+        public Builder timeToDieMillis(long value) {
+            return timeToDie(Duration.ofMillis(value));
+        }
+        public Builder immortal() {
+            return timeToDie(Duration.ZERO);
+        }
         public Builder threadMode(ThreadMode value) {
             this.threadMode = value;
             return this;
@@ -122,7 +140,7 @@ public record SimulationConfig(
         }
         public SimulationConfig build() {
             return new SimulationConfig(philosophers, thinkMin, thinkMax, eatMin, eatMax,
-                    pickupDelay, stallTimeout, threadMode, fairLocks, seed);
+                    pickupDelay, stallTimeout, timeToDie, threadMode, fairLocks, seed);
         }
     }
 }

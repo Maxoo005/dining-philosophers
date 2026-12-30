@@ -25,7 +25,8 @@ public record SummaryRow(
         double meanUtilization,
         double meanFailedAttempts,
         double stallRate,
-        long safetyViolations) {
+        long safetyViolations,
+        double meanDeaths) {
 
     public static SummaryRow of(List<SimulationResult> results) {
         SimulationResult first = results.get(0);
@@ -51,7 +52,8 @@ public record SummaryRow(
                 Statistics.mean(values(results, SimulationResult::utilization)),
                 Statistics.mean(values(results, r -> r.failedAttempts())),
                 (double) stalls / results.size(),
-                results.stream().mapToLong(SimulationResult::safetyViolations).sum());
+                results.stream().mapToLong(SimulationResult::safetyViolations).sum(),
+                Statistics.mean(values(results, r -> r.deaths())));
     }
 
     private static double[] values(List<SimulationResult> results, ToDoubleFunction<SimulationResult> f) {

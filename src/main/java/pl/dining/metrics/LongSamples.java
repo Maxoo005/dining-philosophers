@@ -2,13 +2,6 @@ package pl.dining.metrics;
 
 import java.util.Arrays;
 
-/**
- * Growable array of primitive longs (no boxing, no {@code List<Long>} overhead).
- * <p>
- * <b>Not thread-safe by design:</b> every philosopher owns its own instance and is its only writer.
- * Other threads read it only after the writer thread has terminated; {@link Thread#join()}
- * establishes the happens-before edge that makes the data visible.
- */
 public final class LongSamples {
 
     private long[] data;
@@ -37,7 +30,6 @@ public final class LongSamples {
         return Arrays.copyOf(data, size);
     }
 
-    /** Concatenates several sample sets into one array. */
     public static long[] concat(LongSamples[] parts) {
         int total = 0;
         for (LongSamples p : parts) {

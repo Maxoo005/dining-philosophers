@@ -63,8 +63,14 @@ public final class SimulationEngine implements AutoCloseable {
         startGate.countDown();
 
         watchdog = Thread.ofPlatform().name("stall-detector").daemon(true)
-                .unstarted(new StallDetector(table, metrics, config.stallTimeout(), threads, this::onStall));
+                .unstarted(new StallDetector(table, metrics, config.stallTimeout(), config.timeToDie(), threads,
+                        this::onStall, this::onDeath));
         watchdog.start();
+    }
+
+    private void onDeath(int philosopher, long atNanos) {
+        metrics.recordDeath(philosopher, atNanos);
+        threads.get(philosopher).interrupt();
     }
 
     private void onStall(StallStatus detected, long atNanos) {

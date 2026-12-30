@@ -15,6 +15,7 @@ final class UiColors {
     static final Color HUNGRY = new Color(0xF0A030);
     static final Color EATING = new Color(0x34C27A);
     static final Color STARVING = new Color(0xE5484D);
+    static final Color DEAD = new Color(0x4A4D52);
     static final Color FORK_FREE = new Color(0xC9CDD3);
     static final Color FORK_DIRTY = new Color(0x9A6B3F);
     static final Color GRID = new Color(0x2B2D30);
@@ -28,6 +29,7 @@ final class UiColors {
             case THINKING -> THINKING;
             case HUNGRY -> HUNGRY;
             case EATING -> EATING;
+            case DEAD -> DEAD;
         };
     }
 }
