@@ -8,21 +8,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicLongArray;
 
-/**
- * Collects measurements from all philosopher threads with minimal interference.
- * <p>
- * Design choices worth explaining during the defence:
- * <ul>
- *   <li>Per-philosopher counters live in {@link AtomicLongArray}s. Each slot has exactly one writer
- *       (its philosopher), so there is no contention - atomics are used only for <i>visibility</i>
- *       to the GUI thread that reads them live.</li>
- *   <li>Raw waiting times go into per-philosopher {@link LongSamples} (single writer, no locks).
- *       Percentiles are computed only after all threads are joined.</li>
- *   <li>The only truly shared counter is the number of philosophers eating right now
- *       ({@link #eatingNow}); its maximum is tracked with a CAS loop
- *       ({@link AtomicInteger#accumulateAndGet}).</li>
- * </ul>
- */
 public final class MetricsCollector implements StrategyContext.ContentionListener {
 
     private final int size;
@@ -61,12 +46,11 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
         return startNanos;
     }
 
-    /** Philosopher obtained the forks after waiting {@code waitNanos}. */
     public void beginEating(int philosopher, long waitNanos, long nowNanos) {
         meals.incrementAndGet(philosopher);
         totalWaitNanos.addAndGet(philosopher, waitNanos);
         if (waitNanos > maxWaitNanos.get(philosopher)) {
-            maxWaitNanos.set(philosopher, waitNanos); // single writer -> plain check-then-set is safe
+            maxWaitNanos.set(philosopher, waitNanos);
         }
         waitSamples[philosopher].add(waitNanos);
         int now = eatingNow.incrementAndGet();
@@ -74,12 +58,9 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
         lastProgressNanos.set(nowNanos);
     }
 
-    /** Philosopher finished eating after {@code nanos}. */
     public void endEating(int philosopher, long nanos) {
         eatNanos.addAndGet(philosopher, nanos);
         eatingNow.decrementAndGet();
-        // Finishing a meal is progress too - otherwise a meal longer than stallTimeout
-        // followed by "everybody hungry" could be mistaken for a deadlock.
         lastProgressNanos.set(System.nanoTime());
     }
 
@@ -122,7 +103,6 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
         return eatingNow.get();
     }
 
-    /** Live view for the GUI - cheap, lock-free, may be called many times per second. */
     public LiveStats live(long nowNanos) {
         long[] m = new long[size];
         double[] avgWait = new double[size];
@@ -140,10 +120,6 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
                 Statistics.jainFairnessIndex(m), eatingNow.get(), deaths());
     }
 
-    /**
-     * Builds the final result. Must be called after all philosopher threads terminated,
-     * otherwise the raw samples could still be changing.
-     */
     public SimulationResult toResult(String strategyId, String strategyName, SimulationConfig config,
                                      long endNanos, long safetyViolations,
                                      StallStatus stallStatus, long stallAtNanos) {
@@ -202,7 +178,6 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
         return nanos / 1_000_000.0;
     }
 
-    /** Snapshot of live statistics for the GUI. */
     public record LiveStats(long[] meals, double[] avgWaitMs, double[] maxWaitMs, long[] failedAttempts,
                             long totalMeals, double throughputPerSecond, double jainIndex, int eatingNow,
                             int deaths) {

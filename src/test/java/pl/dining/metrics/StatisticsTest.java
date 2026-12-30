@@ -15,7 +15,6 @@ class StatisticsTest {
     void jainIndex() {
         assertEquals(1.0, Statistics.jainFairnessIndex(new long[]{7, 7, 7, 7}), EPS);
         assertEquals(0.25, Statistics.jainFairnessIndex(new long[]{10, 0, 0, 0}), EPS);
-        // (1+2+3)^2 / (3 * (1+4+9)) = 36 / 42
         assertEquals(36.0 / 42.0, Statistics.jainFairnessIndex(new long[]{1, 2, 3}), EPS);
         assertEquals(1.0, Statistics.jainFairnessIndex(new long[]{0, 0}), EPS);
     }

@@ -21,7 +21,7 @@ class SafetyMonitorTest {
     void neighboursAreDetected() {
         SafetyMonitor monitor = new SafetyMonitor(5);
         monitor.enterEating(1);
-        monitor.enterEating(2); // shares fork 2 with philosopher 1
+        monitor.enterEating(2);
         assertEquals(1, monitor.violations());
     }
 
