@@ -29,6 +29,13 @@ public final class TableState {
         states.set(philosopher, state);
         stateSince.set(philosopher, System.nanoTime());
     }
+    public boolean compareAndSetState(int philosopher, PhilosopherState expected, PhilosopherState update) {
+        if (states.compareAndSet(philosopher, expected, update)) {
+            stateSince.set(philosopher, System.nanoTime());
+            return true;
+        }
+        return false;
+    }
     public long stateSinceNanos(int philosopher) {
         return stateSince.get(philosopher);
     }
@@ -50,13 +57,28 @@ public final class TableState {
     public boolean isForkDirty(int fork) {
         return forkDirty.get(fork) == 1;
     }
-    public boolean everybodyHungry() {
+    public boolean allAliveHungry() {
+        int alive = 0;
         for (int i = 0; i < size; i++) {
-            if (states.get(i) != PhilosopherState.HUNGRY) {
+            PhilosopherState s = states.get(i);
+            if (s == PhilosopherState.DEAD) {
+                continue;
+            }
+            alive++;
+            if (s != PhilosopherState.HUNGRY) {
                 return false;
             }
         }
-        return true;
+        return alive > 0;
+    }
+    public int deadCount() {
+        int dead = 0;
+        for (int i = 0; i < size; i++) {
+            if (states.get(i) == PhilosopherState.DEAD) {
+                dead++;
+            }
+        }
+        return dead;
     }
     public TableSnapshot snapshot() {
         PhilosopherState[] s = new PhilosopherState[size];

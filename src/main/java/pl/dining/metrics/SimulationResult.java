@@ -57,7 +57,9 @@ public record SimulationResult(
         long failedAttempts,
         long safetyViolations,
         StallStatus stallStatus,
-        long timeToStallMs) {
+        long timeToStallMs,
+        int deaths,
+        long timeToFirstDeathMs) {
 
     public int philosophers() {
         return config.philosophers();
@@ -68,6 +70,6 @@ public record SimulationResult(
         return new SimulationResult(strategyId, strategyName, scenarioName, index, config, durationMs, totalMeals,
                 throughputPerSecond, mealsPerPhilosopher, minMeals, maxMeals, jainIndex, mealsCv, avgWaitMs,
                 p50WaitMs, p95WaitMs, p99WaitMs, maxWaitMs, avgConcurrency, maxConcurrency, utilization,
-                failedAttempts, safetyViolations, stallStatus, timeToStallMs);
+                failedAttempts, safetyViolations, stallStatus, timeToStallMs, deaths, timeToFirstDeathMs);
     }
 }

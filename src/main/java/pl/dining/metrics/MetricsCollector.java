@@ -31,6 +31,7 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
     private final AtomicLongArray maxWaitNanos;
     private final AtomicLongArray eatNanos;
     private final AtomicLongArray failedAttempts;
+    private final AtomicLongArray deathAtNanos;
     private final LongSamples[] waitSamples;
     private final AtomicInteger eatingNow = new AtomicInteger();
     private final AtomicInteger maxEatingNow = new AtomicInteger();
@@ -44,6 +45,7 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
         this.maxWaitNanos = new AtomicLongArray(size);
         this.eatNanos = new AtomicLongArray(size);
         this.failedAttempts = new AtomicLongArray(size);
+        this.deathAtNanos = new AtomicLongArray(size);
         this.waitSamples = new LongSamples[size];
         for (int i = 0; i < size; i++) {
             waitSamples[i] = new LongSamples();
@@ -79,6 +81,20 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
         // Finishing a meal is progress too - otherwise a meal longer than stallTimeout
         // followed by "everybody hungry" could be mistaken for a deadlock.
         lastProgressNanos.set(System.nanoTime());
+    }
+
+    public void recordDeath(int philosopher, long nowNanos) {
+        deathAtNanos.compareAndSet(philosopher, 0, Math.max(1, nowNanos));
+    }
+
+    public int deaths() {
+        int d = 0;
+        for (int i = 0; i < size; i++) {
+            if (deathAtNanos.get(i) != 0) {
+                d++;
+            }
+        }
+        return d;
     }
 
     @Override
@@ -121,7 +137,7 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
         double elapsedSec = Math.max(1e-9, (nowNanos - startNanos) / 1e9);
         long total = Arrays.stream(m).sum();
         return new LiveStats(m, avgWait, maxWait, failed, total, total / elapsedSec,
-                Statistics.jainFairnessIndex(m), eatingNow.get());
+                Statistics.jainFairnessIndex(m), eatingNow.get(), deaths());
     }
 
     /**
@@ -137,10 +153,17 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
         long[] m = new long[size];
         long totalEat = 0;
         long totalFailed = 0;
+        int deaths = 0;
+        long firstDeath = Long.MAX_VALUE;
         for (int i = 0; i < size; i++) {
             m[i] = meals.get(i);
             totalEat += eatNanos.get(i);
             totalFailed += failedAttempts.get(i);
+            long died = deathAtNanos.get(i);
+            if (died != 0) {
+                deaths++;
+                firstDeath = Math.min(firstDeath, died);
+            }
         }
         long total = Arrays.stream(m).sum();
 
@@ -170,7 +193,9 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
                 totalFailed,
                 safetyViolations,
                 stallStatus,
-                stallAtNanos < 0 ? -1 : Math.round((stallAtNanos - startNanos) / 1e6));
+                stallAtNanos < 0 ? -1 : Math.round((stallAtNanos - startNanos) / 1e6),
+                deaths,
+                deaths == 0 ? -1 : Math.round((firstDeath - startNanos) / 1e6));
     }
 
     private static double nanosToMillis(double nanos) {
@@ -179,6 +204,7 @@ public final class MetricsCollector implements StrategyContext.ContentionListene
 
     /** Snapshot of live statistics for the GUI. */
     public record LiveStats(long[] meals, double[] avgWaitMs, double[] maxWaitMs, long[] failedAttempts,
-                            long totalMeals, double throughputPerSecond, double jainIndex, int eatingNow) {
+                            long totalMeals, double throughputPerSecond, double jainIndex, int eatingNow,
+                            int deaths) {
     }
 }

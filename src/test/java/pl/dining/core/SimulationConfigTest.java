@@ -36,13 +36,22 @@ class SimulationConfigTest {
                 () -> SimulationConfig.builder().pickupDelay(Duration.ofMillis(-3)).build());
         assertThrows(IllegalArgumentException.class,
                 () -> SimulationConfig.builder().stallTimeout(Duration.ZERO).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> SimulationConfig.builder().timeToDieMillis(-1).build());
+    }
+
+    @Test
+    @DisplayName("philosophers are immortal unless timeToDie is set")
+    void immortalByDefault() {
+        assertTrue(!SimulationConfig.defaults().mortal());
+        assertTrue(SimulationConfig.builder().timeToDieMillis(500).build().mortal());
     }
     @Test
     @DisplayName("toBuilder copies every field")
     void toBuilderRoundTrip() {
         SimulationConfig original = SimulationConfig.builder()
                 .philosophers(7).thinkTimeMillis(1, 2).eatTimeMillis(3, 4).pickupDelayMillis(5)
-                .stallTimeout(Duration.ofSeconds(9)).threadMode(ThreadMode.VIRTUAL).fairLocks(true).seed(99)
+                .stallTimeout(Duration.ofSeconds(9)).timeToDieMillis(1500).threadMode(ThreadMode.VIRTUAL).fairLocks(true).seed(99)
                 .build();
         assertEquals(original, original.toBuilder().build());
     }

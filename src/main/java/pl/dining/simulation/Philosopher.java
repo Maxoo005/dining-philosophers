@@ -51,7 +51,10 @@ final class Philosopher implements Runnable {
                 strategy.acquire(id);
                 long eatingSince = System.nanoTime();
 
-                table.setState(id, PhilosopherState.EATING);
+                if (!table.compareAndSetState(id, PhilosopherState.HUNGRY, PhilosopherState.EATING)) {
+                    strategy.release(id);
+                    return;
+                }
                 safety.enterEating(id);
                 metrics.beginEating(id, eatingSince - hungrySince, eatingSince);
                 try {

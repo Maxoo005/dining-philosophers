@@ -38,17 +38,33 @@ final class ChandyMisraStrategy extends AbstractStrategy {
         Fork r = forks[right(p)];
         Fork lo = l.id < r.id ? l : r;
         Fork hi = l.id < r.id ? r : l;
-        while (true) {
-            obtain(l, p);
-            pauseBetweenForks();
-            obtain(r, p);
-            synchronized (lo) {
-                synchronized (hi) {
-                    if (lo.owner == p && hi.owner == p) {
-                        eating[p] = true;
-                        return;
+        try {
+            while (true) {
+                obtain(l, p);
+                pauseBetweenForks();
+                obtain(r, p);
+                synchronized (lo) {
+                    synchronized (hi) {
+                        if (lo.owner == p && hi.owner == p) {
+                            eating[p] = true;
+                            return;
+                        }
                     }
                 }
+            }
+        } catch (InterruptedException e) {
+            surrender(l, p);
+            surrender(r, p);
+            throw e;
+        }
+    }
+
+    private void surrender(Fork fork, int p) {
+        synchronized (fork) {
+            if (fork.owner == p) {
+                fork.dirty = true;
+                table.setForkDirty(fork.id, true);
+                fork.notifyAll();
             }
         }
     }
