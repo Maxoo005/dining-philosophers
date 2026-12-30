@@ -27,6 +27,7 @@ final class StatsPanel extends JPanel {
     private final JLabel eatingNow = value();
     private final JLabel violations = value();
     private final JLabel status = value();
+    private final JLabel dead = value();
     private final LiveChart throughputChart =
             new LiveChart("Throughput", "meals/s", UiColors.EATING, 120, null);
     private final LiveChart fairnessChart =
@@ -38,7 +39,7 @@ final class StatsPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         setPreferredSize(new Dimension(440, 600));
 
-        JPanel numbers = new JPanel(new GridLayout(3, 4, 6, 4));
+        JPanel numbers = new JPanel(new GridLayout(4, 4, 6, 4));
         numbers.add(label("Meals"));
         numbers.add(meals);
         numbers.add(label("Meals/s"));
@@ -51,6 +52,8 @@ final class StatsPanel extends JPanel {
         numbers.add(violations);
         numbers.add(label("Status"));
         numbers.add(status);
+        numbers.add(label("Starved"));
+        numbers.add(dead);
 
         JPanel charts = new JPanel();
         charts.setLayout(new BoxLayout(charts, BoxLayout.Y_AXIS));
@@ -83,6 +86,8 @@ final class StatsPanel extends JPanel {
         violations.setText(String.valueOf(safetyViolations));
         status.setText(stall.label());
         status.setForeground(stall.isFailure() ? UiColors.STARVING : UiColors.EATING);
+        dead.setText(live.deaths() + " / " + live.meals().length);
+        dead.setForeground(live.deaths() > 0 ? UiColors.STARVING : UiColors.TEXT);
         model.update(snapshot, live);
         throughputChart.add(windowThroughput);
         fairnessChart.add(live.jainIndex());
@@ -92,7 +97,7 @@ final class StatsPanel extends JPanel {
         throughputChart.reset();
         fairnessChart.reset();
         model.update(null, null);
-        for (JLabel l : new JLabel[]{meals, throughput, jain, eatingNow, violations, status}) {
+        for (JLabel l : new JLabel[]{meals, throughput, jain, eatingNow, violations, status, dead}) {
             l.setText("-");
         }
     }

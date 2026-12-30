@@ -125,13 +125,21 @@ final class TableCanvas extends JPanel {
             g.setColor(starving ? UiColors.STARVING : UiColors.BACKGROUND.brighter());
             g.draw(new Ellipse2D.Double(px - seatR, py - seatR, 2 * seatR, 2 * seatR));
 
-            g.setColor(Color.WHITE);
+            if (s == PhilosopherState.DEAD) {
+                double k = seatR * 0.55;
+                g.setColor(UiColors.STARVING);
+                g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.draw(new Line2D.Double(px - k, py - k, px + k, py + k));
+                g.draw(new Line2D.Double(px - k, py + k, px + k, py - k));
+            }
+            g.setColor(s == PhilosopherState.DEAD ? UiColors.TEXT_MUTED : Color.WHITE);
             g.setFont(labelFont);
             drawCentered(g, "P" + p, px, py);
 
             g.setFont(mealsFont);
             g.setColor(UiColors.TEXT);
-            String mealsText = (p < meals.length ? meals[p] : 0) + " meals";
+            long eaten = p < meals.length ? meals[p] : 0;
+            String mealsText = s == PhilosopherState.DEAD ? "starved (" + eaten + " meals)" : eaten + " meals";
             double halfText = g.getFontMetrics().stringWidth(mealsText) / 2.0;
             double tx = cx + Math.cos(a) * (radius + seatR + 10 + halfText);
             double ty = cy + Math.sin(a) * (radius + seatR + 16);
@@ -139,8 +147,20 @@ final class TableCanvas extends JPanel {
         }
 
         paintLegend(g, h);
-        if (stall.isFailure()) {
-            paintStallBanner(g, cx, cy);
+        int dead = 0;
+        for (PhilosopherState s : snapshot.states()) {
+            if (s == PhilosopherState.DEAD) {
+                dead++;
+            }
+        }
+        if (dead == n) {
+            paintBanner(g, cx, cy, "ALL " + n + " PHILOSOPHERS STARVED");
+        } else if (stall.isFailure()) {
+            paintBanner(g, cx, cy, stall.label().toUpperCase() + (stallAtMs >= 0 ? "  after " + stallAtMs + " ms" : ""));
+        } else if (dead > 0) {
+            g.setFont(getFont().deriveFont(Font.BOLD, 14f));
+            g.setColor(UiColors.STARVING);
+            drawCentered(g, dead + " of " + n + " starved to death", cx, cy);
         }
     }
 
@@ -174,6 +194,7 @@ final class TableCanvas extends JPanel {
         x = legendItem(g, x, y, UiColors.HUNGRY, "hungry");
         x = legendItem(g, x, y, UiColors.EATING, "eating");
         x = legendItem(g, x, y, UiColors.STARVING, "hungry > 2 s");
+        x = legendItem(g, x, y, UiColors.DEAD, "dead");
         if (showDirtyForks) {
             legendItem(g, x, y, UiColors.FORK_DIRTY, "dirty fork");
         }
@@ -187,8 +208,7 @@ final class TableCanvas extends JPanel {
         return x + 30 + g.getFontMetrics().stringWidth(label);
     }
 
-    private void paintStallBanner(Graphics2D g, double cx, double cy) {
-        String text = stall.label().toUpperCase() + (stallAtMs >= 0 ? "  after " + stallAtMs + " ms" : "");
+    private void paintBanner(Graphics2D g, double cx, double cy, String text) {
         g.setFont(getFont().deriveFont(Font.BOLD, 20f));
         FontMetrics fm = g.getFontMetrics();
         int bw = fm.stringWidth(text) + 40;

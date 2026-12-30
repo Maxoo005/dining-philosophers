@@ -28,6 +28,7 @@ final class ControlPanel extends JPanel {
         VISUAL("Visual (slow)"),
         FAST("Fast"),
         DEADLOCK("Deadlock demo (naive)"),
+        DEADLOCK_DEATH("Deadlock -> starvation deaths"),
         STARVATION("Starvation demo");
 
         final String label;
@@ -55,6 +56,7 @@ final class ControlPanel extends JPanel {
     private final JSpinner eatMax = spinner(900, 0, 10_000, 50);
     private final JSpinner pickupDelay = spinner(0, 0, 5_000, 50);
     private final JSpinner stallTimeout = spinner(3_000, 200, 60_000, 500);
+    private final JSpinner timeToDie = spinner(0, 0, 60_000, 500);
     private final JComboBox<ThreadMode> threadMode = new JComboBox<>(ThreadMode.values());
     private final JCheckBox fairLocks = new JCheckBox("Fair locks (FIFO)");
     private final JComboBox<Preset> preset = new JComboBox<>(Preset.values());
@@ -89,6 +91,9 @@ final class ControlPanel extends JPanel {
         row = addRow(params, row, "Eat max [ms]", eatMax);
         row = addRow(params, row, "Delay between forks [ms]", pickupDelay);
         row = addRow(params, row, "Stall timeout [ms]", stallTimeout);
+        row = addRow(params, row, "Time to die [ms] (0 = off)", timeToDie);
+        timeToDie.setToolTipText("A philosopher waiting for forks longer than this starves: "
+                + "it drops its forks and leaves the table. 0 = philosophers never die.");
         row = addRow(params, row, "Threads", threadMode);
         addRow(params, row, "", fairLocks);
         preset.addActionListener(e -> applyPreset((Preset) preset.getSelectedItem()));
@@ -121,6 +126,7 @@ final class ControlPanel extends JPanel {
                 .eatTimeMillis(intValue(eatMin), intValue(eatMax))
                 .pickupDelayMillis(intValue(pickupDelay))
                 .stallTimeout(Duration.ofMillis(intValue(stallTimeout)))
+                .timeToDieMillis(intValue(timeToDie))
                 .threadMode((ThreadMode) threadMode.getSelectedItem())
                 .fairLocks(fairLocks.isSelected())
                 .seed(System.nanoTime())
@@ -131,7 +137,7 @@ final class ControlPanel extends JPanel {
         start.setEnabled(!running);
         stop.setEnabled(running);
         for (var c : new java.awt.Component[]{strategy, philosophers, thinkMin, thinkMax, eatMin, eatMax,
-                pickupDelay, stallTimeout, threadMode, fairLocks, preset}) {
+                pickupDelay, stallTimeout, timeToDie, threadMode, fairLocks, preset}) {
             c.setEnabled(!running);
         }
     }
@@ -146,25 +152,30 @@ final class ControlPanel extends JPanel {
 
     private void applyPreset(Preset p) {
         switch (p) {
-            case VISUAL -> set(300, 900, 300, 900, 0);
-            case FAST -> set(0, 20, 5, 20, 0);
+            case VISUAL -> set(300, 900, 300, 900, 0, 0);
+            case FAST -> set(0, 20, 5, 20, 0, 0);
             case DEADLOCK -> {
                 strategy.setSelectedItem(StrategyType.NAIVE);
-                set(50, 150, 300, 500, 600);
+                set(50, 150, 300, 500, 600, 0);
+            }
+            case DEADLOCK_DEATH -> {
+                strategy.setSelectedItem(StrategyType.NAIVE);
+                set(50, 400, 300, 500, 600, 2_500);
             }
             case STARVATION -> {
                 strategy.setSelectedItem(StrategyType.TANENBAUM_MONITOR);
-                set(0, 30, 400, 900, 0);
+                set(0, 30, 400, 900, 0, 0);
             }
         }
     }
 
-    private void set(int tMin, int tMax, int eMin, int eMax, int delay) {
+    private void set(int tMin, int tMax, int eMin, int eMax, int delay, int dieAfter) {
         thinkMin.setValue(tMin);
         thinkMax.setValue(tMax);
         eatMin.setValue(eMin);
         eatMax.setValue(eMax);
         pickupDelay.setValue(delay);
+        timeToDie.setValue(dieAfter);
     }
 
     private static int addRow(JPanel panel, int row, String label, java.awt.Component field) {
